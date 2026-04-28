@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders — LUXE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+    <div class="nav-brand">LUXE</div>
+    <div class="nav-links">
+        <a href="../index.html">Shop</a>
+        <a href="../index.html#about">About Us</a>
+        <a href="../index.html#helpline">Help & Support</a>
+        <a href="orders.html" class="active">My Orders</a>
+        <a href="admin.html">Admin</a>
+    </div>
+</nav>
+
+<div class="page-header">
+    <h1>My Orders</h1>
+    <p>Track and manage your purchases</p>
+</div>
+
+<div class="page-content">
+    <div style="display:flex;gap:12px;margin-bottom:32px;align-items:center;flex-wrap:wrap">
+        <input type="email" id="emailFilter" placeholder="Enter your email to find orders..."
+            style="flex:1;background:var(--bg-3);border:1px solid var(--border-light);border-radius:50px;
+            color:var(--text);padding:12px 20px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;max-width:380px;transition:border-color 0.25s"
+            onfocus="this.style.borderColor='rgba(201,168,76,0.4)'" onblur="this.style.borderColor='var(--border-light)'">
+        <button class="btn-primary" onclick="loadMyOrders()">Find Orders</button>
+        <button class="btn-sm" onclick="loadAllOrders()">Show All</button>
+    </div>
+
+    <div class="table-wrap">
+        <table id="ordersTable">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody id="ordersBody">
+                <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:60px">Loading orders...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- FOOTER MINI -->
+<div style="text-align:center;padding:40px 20px;border-top:1px solid var(--border);color:var(--text-muted);font-size:13px;margin-top:60px">
+    Need help? Call us at <a href="tel:+919876543210" style="color:var(--gold);text-decoration:none;font-weight:600">+91 8618706531</a> &nbsp;|&nbsp;
+    <a href="../index.html" style="color:var(--gold);text-decoration:none">← Back to Shop</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/api.js"></script>
+<script>
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `toast show ${type}`;
+    setTimeout(() => t.className = 'toast', 3000);
+}
+
+async function loadAllOrders() {
+    renderOrders(await API.getOrders().catch(() => []));
+}
+
+async function loadMyOrders() {
+    const email = document.getElementById('emailFilter').value.trim();
+    if (!email) { showToast('Enter your email first', 'error'); return; }
+    const orders = await API.getOrders(email).catch(() => []);
+    renderOrders(orders);
+}
+
+function renderOrders(orders) {
+    const tbody = document.getElementById('ordersBody');
+    if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:60px">No orders found.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = orders.map(o => `
+        <tr>
+            <td style="font-family:monospace;font-size:12px;color:var(--gold);font-weight:600">#${o.id?.slice(-8).toUpperCase()}</td>
+            <td>
+                <div style="font-weight:500">${o.customerName}</div>
+                <div style="font-size:12px;color:var(--text-muted)">${o.customerEmail}</div>
+            </td>
+            <td style="color:var(--text-muted);font-size:13px">${o.items?.map(i => `${i.productName} ×${i.quantity}`).join('<br>') || '—'}</td>
+            <td style="color:var(--gold-light);font-weight:700;font-family:'Cormorant Garamond',serif;font-size:18px">₹${o.totalAmount?.toLocaleString('en-IN')}</td>
+            <td style="color:var(--text-muted);font-size:13px">${o.paymentMethod || '—'}</td>
+            <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+            <td style="color:var(--text-muted);font-size:13px">${formatDate(o.createdAt)}</td>
+        </tr>
+    `).join('');
+}
+
+function formatDate(dt) {
+    if (!dt) return '—';
+    return new Date(dt).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+loadAllOrders();
+</script>
+</body>
+</html>

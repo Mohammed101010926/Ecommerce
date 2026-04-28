@@ -1,0 +1,10 @@
+com/store/EcommerceApplication.class
+com/store/controller/ProductController.class
+com/store/model/Order.class
+com/store/controller/OrderController.class
+com/store/service/ProductService.class
+com/store/repository/ProductRepository.class
+com/store/service/OrderService.class
+com/store/model/Product.class
+com/store/model/Order$OrderItem.class
+com/store/repository/OrderRepository.class

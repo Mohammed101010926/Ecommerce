@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — LUXE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+    <div class="nav-brand">LUXE</div>
+    <div class="nav-links">
+        <a href="../index.html">Shop</a>
+        <a href="../index.html#about">About Us</a>
+        <a href="../index.html#helpline">Help & Support</a>
+        <a href="orders.html">My Orders</a>
+        <a href="admin.html" class="active">Admin</a>
+    </div>
+</nav>
+
+<div class="page-header">
+    <h1>Admin Panel</h1>
+    <p>Manage products and orders</p>
+</div>
+
+<div class="page-content">
+
+    <!-- STATS -->
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-value" id="statProducts">—</div><div class="stat-label">Products</div></div>
+        <div class="stat-card"><div class="stat-value" id="statOrders">—</div><div class="stat-label">Orders</div></div>
+        <div class="stat-card"><div class="stat-value" id="statRevenue">—</div><div class="stat-label">Revenue</div></div>
+        <div class="stat-card"><div class="stat-value" id="statPending">—</div><div class="stat-label">Pending</div></div>
+    </div>
+
+    <!-- TABS -->
+    <div style="display:flex;gap:4px;margin-bottom:32px;border-bottom:1px solid var(--border);padding-bottom:0">
+        <button class="filter-btn active" id="tab-products" onclick="switchTab('products')">Products</button>
+        <button class="filter-btn" id="tab-orders" onclick="switchTab('orders')">Orders</button>
+    </div>
+
+    <!-- PRODUCTS TAB -->
+    <div id="tabProducts">
+        <div class="admin-grid">
+            <!-- Add Product Form -->
+            <div class="card">
+                <h2>Add Product</h2>
+                <div style="display:flex;flex-direction:column;gap:14px">
+                    <div class="form-group">
+                        <label>Product Name *</label>
+                        <input type="text" id="pName" placeholder="e.g. Premium Wireless Headphones">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="pDesc" placeholder="Short description..." rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (₹) *</label>
+                        <input type="number" id="pPrice" placeholder="e.g. 4999">
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="pCategory">
+                            <option value="">Select category</option>
+                            <option>Electronics</option>
+                            <option>Fashion</option>
+                            <option>Home</option>
+                            <option>Beauty</option>
+                            <option>Sports</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="url" id="pImage" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock</label>
+                        <input type="number" id="pStock" placeholder="e.g. 100">
+                    </div>
+                    <div class="form-group">
+                        <label>Rating (1-5)</label>
+                        <input type="number" id="pRating" placeholder="e.g. 4.5" min="1" max="5" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Review Count</label>
+                        <input type="number" id="pReviews" placeholder="e.g. 128">
+                    </div>
+                    <button class="btn-primary" onclick="addProduct()">Add Product</button>
+                </div>
+            </div>
+
+            <!-- Products List -->
+            <div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductsBody">
+                            <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted)">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDERS TAB -->
+    <div id="tabOrders" style="display:none">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Update Status</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+                <tbody id="adminOrdersBody">
+                    <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/api.js"></script>
+<script>
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `toast show ${type}`;
+    setTimeout(() => t.className = 'toast', 3000);
+}
+
+function switchTab(tab) {
+    document.getElementById('tabProducts').style.display = tab === 'products' ? 'block' : 'none';
+    document.getElementById('tabOrders').style.display = tab === 'orders' ? 'block' : 'none';
+    document.getElementById('tab-products').classList.toggle('active', tab === 'products');
+    document.getElementById('tab-orders').classList.toggle('active', tab === 'orders');
+}
+
+async function loadStats() {
+    try {
+        const [products, orders] = await Promise.all([API.getProducts(), API.getOrders()]);
+        document.getElementById('statProducts').textContent = products.length;
+        document.getElementById('statOrders').textContent = orders.length;
+        const revenue = orders.reduce((s, o) => s + (o.totalAmount || 0), 0);
+        document.getElementById('statRevenue').textContent = '₹' + (revenue/1000).toFixed(0) + 'K';
+        document.getElementById('statPending').textContent = orders.filter(o => o.status === 'PENDING').length;
+    } catch {}
+}
+
+async function loadAdminProducts() {
+    try {
+        const products = await API.getProducts();
+        const tbody = document.getElementById('adminProductsBody');
+        if (!products.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted)">No products yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = products.map(p => `
+            <tr>
+                <td style="font-weight:500;color:var(--cream)">${p.name}</td>
+                <td style="color:var(--text-muted)">${p.category}</td>
+                <td style="color:var(--gold-light);font-weight:700;font-family:'Cormorant Garamond',serif;font-size:17px">₹${p.price?.toLocaleString('en-IN')}</td>
+                <td style="color:${p.stock > 0 ? 'var(--green)' : 'var(--red)'}">${p.stock ?? '—'}</td>
+                <td style="display:flex;gap:8px">
+                    <button class="action-btn danger" onclick="deleteProduct('${p.id}')">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch {
+        showToast('Failed to load products', 'error');
+    }
+}
+
+async function addProduct() {
+    const name = document.getElementById('pName').value.trim();
+    const price = parseFloat(document.getElementById('pPrice').value);
+    const category = document.getElementById('pCategory').value;
+
+    if (!name || !price || !category) {
+        showToast('Name, price and category are required!', 'error'); return;
+    }
+
+    const product = {
+        name,
+        description: document.getElementById('pDesc').value.trim(),
+        price,
+        category,
+        imageUrl: document.getElementById('pImage').value.trim(),
+        stock: parseInt(document.getElementById('pStock').value) || 0,
+        rating: parseFloat(document.getElementById('pRating').value) || null,
+        reviewCount: parseInt(document.getElementById('pReviews').value) || 0
+    };
+
+    try {
+        await API.createProduct(product);
+        showToast(`${name} added!`, 'success');
+        ['pName','pDesc','pPrice','pImage','pStock','pRating','pReviews'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('pCategory').value = '';
+        loadAdminProducts();
+        loadStats();
+    } catch {
+        showToast('Failed to add product. Backend running?', 'error');
+    }
+}
+
+async function deleteProduct(id) {
+    if (!confirm('Delete this product?')) return;
+    try {
+        await API.deleteProduct(id);
+        showToast('Product deleted', 'success');
+        loadAdminProducts(); loadStats();
+    } catch { showToast('Delete failed', 'error'); }
+}
+
+async function loadAdminOrders() {
+    try {
+        const orders = await API.getOrders();
+        const tbody = document.getElementById('adminOrdersBody');
+        if (!orders.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">No orders yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = orders.map(o => `
+            <tr>
+                <td style="font-family:monospace;font-size:12px;color:var(--gold);font-weight:600">#${o.id?.slice(-8).toUpperCase()}</td>
+                <td>
+                    <div style="font-weight:500">${o.customerName}</div>
+                    <div style="font-size:12px;color:var(--text-muted)">${o.customerEmail}</div>
+                </td>
+                <td style="color:var(--gold-light);font-weight:700;font-family:'Cormorant Garamond',serif;font-size:17px">₹${o.totalAmount?.toLocaleString('en-IN')}</td>
+                <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+                <td style="color:var(--text-muted);font-size:13px">${formatDate(o.createdAt)}</td>
+                <td>
+                    <select onchange="updateStatus('${o.id}', this.value)" style="background:var(--bg-3);border:1px solid var(--border-light);color:var(--text);padding:7px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;outline:none">
+                        ${['PENDING','CONFIRMED','SHIPPED','DELIVERED','CANCELLED'].map(s =>
+                            `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`
+                        ).join('')}
+                    </select>
+                </td>
+                <td><button class="action-btn danger" onclick="deleteOrder('${o.id}')">Delete</button></td>
+            </tr>
+        `).join('');
+    } catch { showToast('Failed to load orders', 'error'); }
+}
+
+async function updateStatus(id, status) {
+    try {
+        await API.updateOrderStatus(id, status);
+        showToast(`Status updated to ${status}`, 'success');
+        loadStats();
+    } catch { showToast('Update failed', 'error'); }
+}
+
+async function deleteOrder(id) {
+    if (!confirm('Delete this order?')) return;
+    try {
+        await API.deleteOrder(id);
+        showToast('Order deleted', 'success');
+        loadAdminOrders(); loadStats();
+    } catch { showToast('Delete failed', 'error'); }
+}
+
+function formatDate(dt) {
+    if (!dt) return '—';
+    return new Date(dt).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+loadStats();
+loadAdminProducts();
+loadAdminOrders();
+</script>
+</body>
+</html>

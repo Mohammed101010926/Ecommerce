@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUXE — Premium Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Quick inline overrides / fixes for image display & footer icons */
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .product-img {
+            background: #0e0e1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        /* Social icons with brand colors on hover */
+        .social-icons-row {
+            display: flex;
+            gap: 20px;
+            margin-top: 24px;
+            align-items: center;
+        }
+        .social-icon-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(201,168,76,0.08);
+            border: 1px solid rgba(201,168,76,0.25);
+            transition: all 0.25s ease;
+            text-decoration: none;
+            color: var(--gold);
+            font-size: 22px;
+        }
+        .social-icon-link:hover {
+            transform: translateY(-4px);
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #080810;
+            box-shadow: 0 6px 18px rgba(201,168,76,0.4);
+        }
+        /* Cart & UI consistency */
+        .cart-btn span:first-child { font-size: 20px; }
+        .footer-social-modern {
+            display: flex;
+            gap: 14px;
+            margin-top: 8px;
+        }
+        .product-img-placeholder {
+            font-size: 56px;
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announcement-bar">
+    🎁 Free Shipping on orders above ₹999
+    <span>|</span>
+    ✨ New arrivals every week
+    <span>|</span>
+    📞 24/7 Support: +91 8618706531
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="nav-brand">LUXE</div>
+    <div class="nav-links">
+        <a href="index.html" class="active">Shop</a>
+        <a href="#about">About Us</a>
+        <a href="#helpline">Help & Support</a>
+        <a href="pages/orders.html">My Orders</a>
+        <a href="pages/admin.html">Admin</a>
+    </div>
+    <div class="nav-actions">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search products...">
+            <button onclick="searchProducts()">⌕</button>
+        </div>
+        <button class="cart-btn" onclick="toggleCart()">
+            <span>🛍</span>
+            <span class="cart-count" id="cartCount">0</span>
+        </button>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid-lines"></div>
+    <div class="hero-content">
+        <div class="hero-eyebrow">New Collection 2026</div>
+        <h1 class="hero-title">
+            Crafted for<br>
+            <em>Those Who Know</em>
+        </h1>
+        <p class="hero-sub">Curated luxury products, sourced from the finest makers around the world. Delivered with care, right to your door.</p>
+        <div class="hero-actions">
+            <button class="btn-primary" onclick="scrollToProducts()">Explore Now</button>
+            <a href="#about" class="btn-outline">Our Story</a>
+        </div>
+    </div>
+    <div class="hero-stats">
+        <div class="hero-stat">
+            <div class="hero-stat-num">50K+</div>
+            <div class="hero-stat-label">Happy Customers</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-num">2K+</div>
+            <div class="hero-stat-label">Products</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-num">4.9★</div>
+            <div class="hero-stat-label">Average Rating</div>
+        </div>
+    </div>
+    <div class="hero-orb">
+        <div class="orb-ring"></div>
+        <div class="orb-ring"></div>
+        <div class="orb-ring"></div>
+        <div class="orb-core"></div>
+    </div>
+</section>
+
+<!-- FEATURES STRIP -->
+<section class="features-strip">
+    <div class="feature-item">
+        <div class="feature-icon">🚀</div>
+        <div>
+            <div class="feature-title">Express Delivery</div>
+            <div class="feature-sub">Same-day delivery in metro cities</div>
+        </div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">🔒</div>
+        <div>
+            <div class="feature-title">Secure Payments</div>
+            <div class="feature-sub">256-bit SSL encrypted checkout</div>
+        </div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">↩️</div>
+        <div>
+            <div class="feature-title">Easy Returns</div>
+            <div class="feature-sub">30-day hassle-free returns</div>
+        </div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">💎</div>
+        <div>
+            <div class="feature-title">Authenticity Guaranteed</div>
+            <div class="feature-sub">100% genuine products, always</div>
+        </div>
+    </div>
+</section>
+
+<!-- FILTERS -->
+<section class="filters-section" id="products">
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterByCategory('')">All</button>
+        <button class="filter-btn" onclick="filterByCategory('Electronics')">Electronics</button>
+        <button class="filter-btn" onclick="filterByCategory('Fashion')">Fashion</button>
+        <button class="filter-btn" onclick="filterByCategory('Home')">Home</button>
+        <button class="filter-btn" onclick="filterByCategory('Beauty')">Beauty</button>
+        <button class="filter-btn" onclick="filterByCategory('Sports')">Sports</button>
+    </div>
+    <div class="price-filter">
+        <span>Price:</span>
+        <input type="number" id="minPrice" placeholder="Min" style="width:80px">
+        <span>—</span>
+        <input type="number" id="maxPrice" placeholder="Max" style="width:80px">
+        <button class="btn-sm" onclick="filterByPrice()">Apply</button>
+    </div>
+</section>
+
+<!-- PRODUCTS GRID -->
+<section class="products-section">
+    <div class="products-grid" id="productsGrid">
+        <div class="loading">Loading products...</div>
+    </div>
+</section>
+
+<!-- ABOUT US SECTION -->
+<section class="about-section" id="about">
+    <div class="about-grid">
+        <div>
+            <span class="about-label">Our Story</span>
+            <h2 class="about-title">Luxury, Reimagined<br>for <em>Modern India</em></h2>
+            <p class="about-text">
+                LUXE was born from a simple belief — that everyone deserves access to premium quality products without compromise. Founded in 2025, we've grown from a small curated collection into India's most loved premium marketplace.
+            </p>
+            <p class="about-text">
+                Every product on LUXE is hand-picked by our team of experts who evaluate quality, craftsmanship, and value. We partner only with verified brands and artisans who share our commitment to excellence.
+            </p>
+            <div class="about-stat-row">
+                <div class="about-stat">
+                    <div class="about-stat-num">50K+</div>
+                    <div class="about-stat-label">Customers</div>
+                </div>
+                <div class="about-stat">
+                    <div class="about-stat-num">200+</div>
+                    <div class="about-stat-label">Brands</div>
+                </div>
+                <div class="about-stat">
+                    <div class="about-stat-num">4 yrs</div>
+                    <div class="about-stat-label">Excellence</div>
+                </div>
+            </div>
+            <div class="about-values">
+                <div class="about-value">
+                    <div class="about-value-icon">✨</div>
+                    <div class="about-value-title">Curated Quality</div>
+                    <div class="about-value-text">Every item passes our 50-point quality check before listing</div>
+                </div>
+                <div class="about-value">
+                    <div class="about-value-icon">🤝</div>
+                    <div class="about-value-title">Customer First</div>
+                    <div class="about-value-text">Your satisfaction is our only measure of success</div>
+                </div>
+                <div class="about-value">
+                    <div class="about-value-icon">🌿</div>
+                    <div class="about-value-title">Sustainable</div>
+                    <div class="about-value-text">Eco-conscious packaging and carbon-neutral shipping</div>
+                </div>
+                <div class="about-value">
+                    <div class="about-value-icon">🛡️</div>
+                    <div class="about-value-title">100% Authentic</div>
+                    <div class="about-value-text">Verified brands with certificates of authenticity</div>
+                </div>
+            </div>
+        </div>
+        <div class="about-visual">
+            <div class="about-card-stack">
+                <div class="about-card">
+                    <div class="about-card-icon">📦</div>
+                    <div class="about-card-title">Fast Shipping</div>
+                    <div class="about-card-text">Pan-India delivery with real-time tracking</div>
+                </div>
+                <div class="about-card">
+                    <div class="about-card-icon">🏆</div>
+                    <div class="about-card-title">Award Winning</div>
+                    <div class="about-card-text">Best Luxury E-Commerce 2023 — India Retail Awards</div>
+                </div>
+                <div class="about-card">
+                    <div class="about-card-icon">💛</div>
+                    <div class="about-card-title">Loved by Many</div>
+                    <div class="about-card-text">4.9★ average from over 38,000 verified reviews</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+    <div class="section-header">
+        <span class="section-label">What Our Customers Say</span>
+        <h2 class="section-title">Real Stories, <em>Real Love</em></h2>
+        <p class="section-sub">Over 50,000 happy customers can't be wrong. Here's what some of them have to say.</p>
+    </div>
+    <div class="testimonials-grid">
+        <div class="testimonial-card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">"Absolutely blown away by the quality. The packaging was exquisite and the product was even better than the photos. LUXE has earned a loyal customer!"</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">👨</div>
+                <div>
+                    <div class="testimonial-name">Mohamed Zaid Hussain</div>
+                    <div class="testimonial-location">Chitradurga, Karnataka</div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">"Ordered a gift set and it arrived the next day, beautifully packaged. Customer support was also incredibly helpful when I had questions. 10/10!"</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">👨</div>
+                <div>
+                    <div class="testimonial-name">Adithya A S</div>
+                    <div class="testimonial-location">Davangere, Karnataka</div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">"I've been buying from LUXE for 2 years and the consistency is remarkable. Every single order has been perfect. Highly recommend to everyone!"</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">👨</div>
+                <div>
+                    <div class="testimonial-name">Rahul Mehta</div>
+                    <div class="testimonial-location">Bengaluru, Karnataka</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HELPLINE SECTION -->
+<section class="helpline-section" id="helpline">
+    <div class="section-header">
+        <span class="section-label">We're Here For You</span>
+        <h2 class="section-title">Help & <em>Support</em></h2>
+        <p class="section-sub">Our dedicated support team is available round the clock to assist you with any questions or concerns.</p>
+    </div>
+
+    <div class="helpline-grid">
+        <div class="helpline-card">
+            <div class="helpline-icon">📞</div>
+            <div class="helpline-title">Phone Support</div>
+            <p class="helpline-desc">Speak directly with our customer care team for instant resolution of your queries.</p>
+            <div class="helpline-contact">+91 8618706531</div>
+            <div class="helpline-contact" style="margin-top:4px">+91 8123323449</div>
+            <div class="helpline-hours">Mon – Sun: 8:00 AM – 10:00 PM</div>
+        </div>
+        <div class="helpline-card">
+            <div class="helpline-icon">💬</div>
+            <div class="helpline-title">WhatsApp Chat</div>
+            <p class="helpline-desc">Message us on WhatsApp for quick responses, order tracking, and support queries.</p>
+            <div class="helpline-contact">+91 8618706531</div>
+            <div class="helpline-hours">24/7 — Replies within 5 minutes</div>
+            
+        </div>
+        <div class="helpline-card">
+            <div class="helpline-icon">📧</div>
+            <div class="helpline-title">Email Support</div>
+            <p class="helpline-desc">Send us a detailed message and our team will respond within 2-4 business hours.</p>
+            <div class="helpline-contact">support@luxestore.in</div>
+            <div class="helpline-contact" style="margin-top:4px;font-size:13px;color:var(--text-muted)">returns@luxestore.in</div>
+            <div class="helpline-hours">Response within 2-4 hours</div>
+        </div>
+    </div>
+
+    <div class="helpline-cta">
+        <h3>Need Immediate Assistance?</h3>
+        <p>Our team is standing by to help you with returns, refunds, order tracking, and anything else you need.</p>
+        <div class="helpline-cta-btns">
+            <button class="btn-primary" onclick="window.location.href='pages/orders.html'">Track My Order</button>
+            <a href="mailto:support@luxestore.in" class="btn-outline">Send Email</a>
+        </div>
+    </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section">
+    <div class="newsletter-inner">
+        <h2>Stay in the <em style="font-style:italic;color:var(--gold)">Loop</em></h2>
+        <p>Subscribe for exclusive deals, early access to new arrivals, and luxury lifestyle inspiration.</p>
+        <div class="newsletter-form">
+            <input type="email" id="newsletterEmail" placeholder="Your email address...">
+            <button class="btn-primary" onclick="subscribeNewsletter()">Subscribe</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== NEW FOOTER WITH BRAND SOCIAL ICONS (INSTAGRAM, FACEBOOK, TWITTER, YOUTUBE) ===== -->
+<footer style="background: var(--bg-2); border-top: 1px solid var(--border);">
+    <div class="footer-grid" style="grid-template-columns: 2fr 1fr 1fr 1.5fr;">
+        <!-- Brand column with social icons -->
+        <div class="footer-brand">
+            <span class="footer-logo">LUXE</span>
+            <p class="footer-tagline">India's premier destination for curated luxury products. Crafted for those who refuse to compromise on quality.</p>
+            <!-- Modern social icons with logos: Instagram | Facebook | Twitter | YouTube -->
+            <div class="social-icons-row">
+                <a href="https://www.instagram.com/luxestore" target="_blank" class="social-icon-link" aria-label="Instagram">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 448 512" fill="currentColor"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>
+                </a>
+                <a href="https://www.facebook.com/luxestore" target="_blank" class="social-icon-link" aria-label="Facebook">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 512 512" fill="currentColor"><path d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256C0 376 82.7 476.8 194.2 504.5V334.2H141.4V256h52.8V222.3c0-87.1 39.4-127.5 125-127.5c16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1c-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287V510.1C413.8 494.8 512 386.9 512 256h0z"/></svg>
+                </a>
+                <a href="https://www.twitter.com/luxestore" target="_blank" class="social-icon-link" aria-label="Twitter">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 512 512" fill="currentColor"><path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></svg>
+                </a>
+                <a href="https://www.youtube.com/luxestore" target="_blank" class="social-icon-link" aria-label="YouTube">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 576 512" fill="currentColor"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg>
+                </a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul class="footer-links">
+                <li><a href="index.html">Shop All</a></li>
+                <li><a href="#about">About Us</a></li>
+                <li><a href="#helpline">Help & Support</a></li>
+                <li><a href="pages/orders.html">My Orders</a></li>
+                <li><a href="pages/admin.html">Admin Panel</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Policies</h4>
+            <ul class="footer-links">
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+                <li><a href="#">Return Policy</a></li>
+                <li><a href="#">Shipping Policy</a></li>
+                <li><a href="#">Cookie Policy</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Contact Us</h4>
+            <ul class="footer-contact">
+                <li><span class="footer-contact-icon">📞</span><div class="footer-contact-text"><strong>Customer Care</strong>+91 8123323449</div></li>
+                <li><span class="footer-contact-icon">💬</span><div class="footer-contact-text"><strong>WhatsApp</strong>+91 8618706531</div></li>
+                <li><span class="footer-contact-icon">📧</span><div class="footer-contact-text"><strong>Email Support</strong>support@luxestore.in</div></li>
+                <li><span class="footer-contact-icon">📍</span><div class="footer-contact-text"><strong>Head Office</strong>JIT College, Davangere, Karnataka 560001</div></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 LUXE Store. All rights reserved.</span>
+        <div class="footer-bottom-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Cookies</a>
+            <a href="#">Sitemap</a>
+        </div>
+    </div>
+</footer>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+        <h2>Your Cart</h2>
+        <button onclick="toggleCart()" class="close-btn">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+        <p class="empty-cart">Your cart is empty</p>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+        <div class="cart-total">
+            <span>Total</span>
+            <span id="cartTotal">₹0</span>
+        </div>
+        <button class="btn-primary w-full" onclick="goToCheckout()">Proceed to Checkout</button>
+    </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Checkout</h2>
+            <button onclick="closeCheckout()" class="close-btn">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group"><label>Full Name</label><input type="text" id="custName" placeholder="John Doe"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="custEmail" placeholder="john@email.com"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="custPhone" placeholder="+91 9999999999"></div>
+            <div class="form-group"><label>Shipping Address</label><textarea id="custAddress" placeholder="Full address with pincode..." rows="3"></textarea></div>
+            <div class="form-group"><label>Payment Method</label><select id="paymentMethod"><option value="COD">Cash on Delivery</option><option value="UPI">UPI</option><option value="CARD">Credit / Debit Card</option><option value="NETBANKING">Net Banking</option></select></div>
+            <div class="order-summary" id="orderSummary"></div>
+            <button class="btn-primary w-full" onclick="placeOrder()">Place Order</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    if(nav) nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+function subscribeNewsletter() {
+    const email = document.getElementById('newsletterEmail').value.trim();
+    if (!email || !email.includes('@')) { showToast('Please enter a valid email.', 'error'); return; }
+    showToast('🎉 Subscribed! Welcome to LUXE.', 'success');
+    document.getElementById('newsletterEmail').value = '';
+}
+function scrollToProducts() { document.getElementById('products').scrollIntoView({ behavior: 'smooth' }); }
+function showToast(msg, type='') { const t = document.getElementById('toast'); if(t){ t.textContent = msg; t.className = `toast show ${type}`; setTimeout(() => t.className = 'toast', 3000); } }
+</script>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
